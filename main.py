@@ -20,8 +20,8 @@ LINE = (
 def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     path = os.path.join(out_dir, "entry.txt")
-    if not (1 <= len(LINE) <= 280):
-        sys.exit(f"line is {len(LINE)} characters, gate needs 1-280")
+    if not (1 <= len(LINE) <= 140):
+        sys.exit(f"line is {len(LINE)} characters, gate needs 1-140")
     if "\n" in LINE or LINE != LINE.strip():
         sys.exit("line must be a single line with no surrounding space")
     data = LINE.encode("utf-8")
@@ -32,7 +32,10 @@ def main():
     with open(path, "rb") as f:
         if f.read() != data:
             sys.exit("read-back mismatch")
-    print(f"wrote {len(data)} bytes to {path}")
+    with open(path, "r", encoding="utf-8") as f:
+        if f.read() != LINE:
+            sys.exit("read-back text mismatch")
+    print(f"wrote {len(data)} bytes to {path} (verified)")
 
 
 if __name__ == "__main__":
